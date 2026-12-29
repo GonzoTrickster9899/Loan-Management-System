@@ -2,14 +2,21 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import {
-  KYC_STATUS_LABELS, KYC_STATUS_COLORS,
-  RISK_LEVEL_LABELS, RISK_LEVEL_COLORS,
-  formatDate, getInitials,
+  KYC_STATUS_LABELS,
+  KYC_STATUS_COLORS,
+  RISK_LEVEL_LABELS,
+  RISK_LEVEL_COLORS,
+  formatDate,
+  getInitials,
 } from '../utils/helpers';
 import toast from 'react-hot-toast';
 import {
-  HiOutlineMagnifyingGlass, HiOutlinePlusCircle, HiOutlineEye,
-  HiOutlineIdentification, HiOutlineShieldCheck, HiOutlineExclamationTriangle,
+  HiOutlineMagnifyingGlass,
+  HiOutlinePlusCircle,
+  HiOutlineEye,
+  HiOutlineIdentification,
+  HiOutlineShieldCheck,
+  HiOutlineExclamationTriangle,
 } from 'react-icons/hi2';
 
 const CustomerList = () => {
@@ -44,8 +51,13 @@ const CustomerList = () => {
     }
   };
 
-  useEffect(() => { fetchCustomers(); fetchStats(); }, []);
-  useEffect(() => { fetchCustomers(); }, [filters]);
+  useEffect(() => {
+    fetchCustomers();
+    fetchStats();
+  }, []);
+  useEffect(() => {
+    fetchCustomers();
+  }, [filters]);
 
   const StatMini = ({ label, value, icon: Icon, color }) => (
     <div className="flex items-center gap-3 p-4 bg-base-100 rounded-xl border border-base-300/50">
@@ -74,10 +86,30 @@ const CustomerList = () => {
       {/* Quick Stats */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatMini label="Total Customers" value={stats.totalCustomers} icon={HiOutlineIdentification} color="primary" />
-          <StatMini label="KYC Verified" value={stats.kycCounts?.verified || 0} icon={HiOutlineShieldCheck} color="success" />
-          <StatMini label="KYC Pending" value={(stats.kycCounts?.pending_review || 0) + (stats.kycCounts?.in_progress || 0)} icon={HiOutlineExclamationTriangle} color="warning" />
-          <StatMini label="High Risk" value={stats.riskCounts?.high || 0} icon={HiOutlineExclamationTriangle} color="error" />
+          <StatMini
+            label="Total Customers"
+            value={stats.totalCustomers}
+            icon={HiOutlineIdentification}
+            color="primary"
+          />
+          <StatMini
+            label="KYC Verified"
+            value={stats.kycCounts?.verified || 0}
+            icon={HiOutlineShieldCheck}
+            color="success"
+          />
+          <StatMini
+            label="KYC Pending"
+            value={(stats.kycCounts?.pending_review || 0) + (stats.kycCounts?.in_progress || 0)}
+            icon={HiOutlineExclamationTriangle}
+            color="warning"
+          />
+          <StatMini
+            label="High Risk"
+            value={stats.riskCounts?.high || 0}
+            icon={HiOutlineExclamationTriangle}
+            color="error"
+          />
         </div>
       )}
 
@@ -95,13 +127,29 @@ const CustomerList = () => {
                 className="grow"
               />
             </label>
-            <select className="select select-bordered select-sm" value={filters.kycStatus} onChange={(e) => setFilters({ ...filters, kycStatus: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.kycStatus}
+              onChange={(e) => setFilters({ ...filters, kycStatus: e.target.value })}
+            >
               <option value="">All KYC Status</option>
-              {Object.entries(KYC_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(KYC_STATUS_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
             </select>
-            <select className="select select-bordered select-sm" value={filters.riskLevel} onChange={(e) => setFilters({ ...filters, riskLevel: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.riskLevel}
+              onChange={(e) => setFilters({ ...filters, riskLevel: e.target.value })}
+            >
               <option value="">All Risk Levels</option>
-              {Object.entries(RISK_LEVEL_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(RISK_LEVEL_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -111,12 +159,16 @@ const CustomerList = () => {
       <div className="card bg-base-100 shadow-sm border border-base-300/50">
         <div className="card-body p-0">
           {loading ? (
-            <div className="flex justify-center py-16"><span className="loading loading-spinner loading-lg text-primary"></span></div>
+            <div className="flex justify-center py-16">
+              <span className="loading loading-spinner loading-lg text-primary"></span>
+            </div>
           ) : customers.length === 0 ? (
             <div className="text-center py-16 text-base-content/40">
               <HiOutlineIdentification className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p className="text-lg">No customers found</p>
-              <button onClick={() => navigate('/customers/new')} className="btn btn-primary btn-sm mt-3">Add First Customer</button>
+              <button onClick={() => navigate('/customers/new')} className="btn btn-primary btn-sm mt-3">
+                Add First Customer
+              </button>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -143,7 +195,10 @@ const CustomerList = () => {
                             </div>
                           </div>
                           <div>
-                            <p className="font-medium">{c.firstName} {c.middleName ? c.middleName + ' ' : ''}{c.lastName}</p>
+                            <p className="font-medium">
+                              {c.firstName} {c.middleName ? c.middleName + ' ' : ''}
+                              {c.lastName}
+                            </p>
                             <p className="text-xs text-base-content/40">{c.email}</p>
                           </div>
                         </div>
@@ -162,7 +217,11 @@ const CustomerList = () => {
                       </td>
                       <td className="text-sm text-base-content/50">{formatDate(c.createdAt)}</td>
                       <td>
-                        <Link to={`/customers/${c._id}`} className="btn btn-ghost btn-xs" onClick={(e) => e.stopPropagation()}>
+                        <Link
+                          to={`/customers/${c._id}`}
+                          className="btn btn-ghost btn-xs"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <HiOutlineEye className="w-4 h-4" />
                         </Link>
                       </td>
@@ -177,7 +236,13 @@ const CustomerList = () => {
             <div className="flex justify-center py-4">
               <div className="join">
                 {Array.from({ length: pagination.pages }, (_, i) => i + 1).map((p) => (
-                  <button key={p} className={`join-item btn btn-sm ${p === pagination.page ? 'btn-primary' : ''}`} onClick={() => fetchCustomers(p)}>{p}</button>
+                  <button
+                    key={p}
+                    className={`join-item btn btn-sm ${p === pagination.page ? 'btn-primary' : ''}`}
+                    onClick={() => fetchCustomers(p)}
+                  >
+                    {p}
+                  </button>
                 ))}
               </div>
             </div>

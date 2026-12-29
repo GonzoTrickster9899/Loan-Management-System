@@ -34,7 +34,9 @@ const VerifyEmail = () => {
               <HiOutlineCheckCircle className="w-16 h-16 text-success mx-auto" />
               <h2 className="font-display text-2xl font-bold mt-4">Email Verified!</h2>
               <p className="text-base-content/60 mt-2">Your account is now active. You can sign in.</p>
-              <Link to="/login" className="btn btn-primary mt-4">Go to Login</Link>
+              <Link to="/login" className="btn btn-primary mt-4">
+                Go to Login
+              </Link>
             </>
           )}
           {status === 'error' && (
@@ -42,7 +44,9 @@ const VerifyEmail = () => {
               <HiOutlineXCircle className="w-16 h-16 text-error mx-auto" />
               <h2 className="font-display text-2xl font-bold mt-4">Verification Failed</h2>
               <p className="text-base-content/60 mt-2">The link may be expired or invalid.</p>
-              <Link to="/login" className="btn btn-primary mt-4">Go to Login</Link>
+              <Link to="/login" className="btn btn-primary mt-4">
+                Go to Login
+              </Link>
             </>
           )}
         </div>

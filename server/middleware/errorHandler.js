@@ -2,7 +2,8 @@ const errorHandler = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
 
-  console.error('ERROR:', err);
+  // pino-http adds this to the request's log entry, next to its id, URL, and status.
+  res.err = err;
 
   // Mongoose bad ObjectId
   if (err.name === 'CastError') {

@@ -18,9 +18,5 @@ export const ThemeProvider = ({ children }) => {
     setTheme((prev) => (prev === 'loanlight' ? 'loandark' : 'loanlight'));
   };
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
 };

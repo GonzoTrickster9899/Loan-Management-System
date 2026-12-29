@@ -11,16 +11,9 @@ router.use(protect);
 router.get('/stats', loanController.getLoanStats);
 
 // CRUD
-router
-  .route('/')
-  .get(loanController.getAllLoans)
-  .post(loanValidation, loanController.createLoan);
+router.route('/').get(loanController.getAllLoans).post(loanValidation, loanController.createLoan);
 
-router
-  .route('/:id')
-  .get(loanController.getLoan)
-  .patch(loanController.updateLoan)
-  .delete(loanController.deleteLoan);
+router.route('/:id').get(loanController.getLoan).patch(loanController.updateLoan).delete(loanController.deleteLoan);
 
 // Workflow actions
 router.patch('/:id/submit', loanController.submitLoan);

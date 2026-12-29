@@ -1,0 +1,104 @@
+# Local services for development: `docker compose up -d`, then `docker compose ps` until
+# every service is healthy. (`--wait` reports an error when the minio-bucket job exits.)
+# Docker is optional. The API also runs against a plain local MongoDB (see the README).
+# Every port is published on 127.0.0.1 only, so nothing is reachable from the network.
+# To use a different host port, set its variable (for example MAILPIT_SMTP_PORT=2525) in
+# your shell or in a .env file next to this one.
+name: loanvault
+
+services:
+  # A single-node replica set, because transactions need one.
+  mongo:
+    image: mongo:7
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    ports:
+      - '127.0.0.1:${MONGO_PORT:-27017}:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Starts the replica set the first time, then reports healthy once this node is the
+      # primary and accepts writes.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) }
+          if (!db.hello().isWritablePrimary) quit(1)
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+
+  redis:
+    image: redis:7
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+      start_interval: 1s
+
+  # S3-compatible object storage. MinIO no longer publishes its own images, so this uses
+  # Chainguard's build of MinIO. That image has no tools, so the MinIO client is copied in
+  # for the health check.
+  minio:
+    build:
+      dockerfile_inline: |
+        FROM cgr.dev/chainguard/minio-client:latest AS client
+        FROM cgr.dev/chainguard/minio:latest
+        COPY --from=client /usr/bin/mc /usr/bin/mc
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: loanvault
+      MINIO_ROOT_PASSWORD: loanvault-local-secret
+      MC_HOST_local: http://loanvault:loanvault-local-secret@localhost:9000
+    ports:
+      - '127.0.0.1:${MINIO_API_PORT:-9000}:9000' # S3 API
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001' # Web console
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+      start_interval: 1s
+
+  # Creates the bucket for KYC documents, then exits.
+  minio-bucket:
+    image: cgr.dev/chainguard/minio-client:latest
+    command: ['mb', '--ignore-existing', 'local/loanvault-documents']
+    environment:
+      MC_HOST_local: http://loanvault:loanvault-local-secret@minio:9000
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: 'no'
+
+  # Captures every email the API sends. Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025' # SMTP
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025' # Web inbox
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+      start_interval: 1s
+
+volumes:
+  mongo-data:
+  redis-data:
+  minio-data:

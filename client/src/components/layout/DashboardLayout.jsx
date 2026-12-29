@@ -135,7 +135,9 @@ const DashboardLayout = () => {
             </div>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate">{user?.firstName} {user?.lastName}</p>
+            <p className="text-sm font-semibold truncate">
+              {user?.firstName} {user?.lastName}
+            </p>
             <p className="text-xs text-base-content/50">{ROLE_LABELS[user?.role]}</p>
           </div>
         </div>
@@ -154,10 +156,7 @@ const DashboardLayout = () => {
     <div className="min-h-screen bg-base-200">
       {/* Mobile overlay */}
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
@@ -174,10 +173,7 @@ const DashboardLayout = () => {
         {/* Top bar */}
         <header className="sticky top-0 z-30 bg-base-100/80 backdrop-blur-xl border-b border-base-300/50">
           <div className="flex items-center justify-between px-4 lg:px-8 h-16">
-            <button
-              className="btn btn-ghost btn-sm lg:hidden"
-              onClick={() => setSidebarOpen(true)}
-            >
+            <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setSidebarOpen(true)}>
               <HiOutlineBars3 className="w-6 h-6" />
             </button>
 
@@ -185,11 +181,7 @@ const DashboardLayout = () => {
 
             <div className="flex items-center gap-2">
               <button onClick={toggleTheme} className="btn btn-ghost btn-sm btn-circle">
-                {theme === 'loanlight' ? (
-                  <HiOutlineMoon className="w-5 h-5" />
-                ) : (
-                  <HiOutlineSun className="w-5 h-5" />
-                )}
+                {theme === 'loanlight' ? <HiOutlineMoon className="w-5 h-5" /> : <HiOutlineSun className="w-5 h-5" />}
               </button>
               <button className="btn btn-ghost btn-sm btn-circle">
                 <div className="indicator">

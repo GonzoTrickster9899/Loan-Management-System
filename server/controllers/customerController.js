@@ -128,10 +128,23 @@ exports.updateCustomer = catchAsync(async (req, res) => {
 
   // Fields that can be updated
   const allowedFields = [
-    'firstName', 'lastName', 'middleName', 'email', 'phone', 'alternatePhone',
-    'dateOfBirth', 'gender', 'civilStatus', 'nationality',
-    'address', 'permanentAddress', 'sameAsPermanent',
-    'employment', 'notes', 'tags', 'isActive',
+    'firstName',
+    'lastName',
+    'middleName',
+    'email',
+    'phone',
+    'alternatePhone',
+    'dateOfBirth',
+    'gender',
+    'civilStatus',
+    'nationality',
+    'address',
+    'permanentAddress',
+    'sameAsPermanent',
+    'employment',
+    'notes',
+    'tags',
+    'isActive',
   ];
 
   const updates = {};
@@ -472,21 +485,11 @@ exports.getCustomerLoanHistory = catchAsync(async (req, res) => {
 // ═══════════════════════════════════════════════════════════
 
 exports.getCustomerStats = catchAsync(async (req, res) => {
-  const [
-    totalCustomers,
-    activeCustomers,
-    kycStats,
-    riskStats,
-    recentCustomers,
-  ] = await Promise.all([
+  const [totalCustomers, activeCustomers, kycStats, riskStats, recentCustomers] = await Promise.all([
     Customer.countDocuments(),
     Customer.countDocuments({ isActive: true }),
-    Customer.aggregate([
-      { $group: { _id: '$kyc.status', count: { $sum: 1 } } },
-    ]),
-    Customer.aggregate([
-      { $group: { _id: '$riskProfile.level', count: { $sum: 1 } } },
-    ]),
+    Customer.aggregate([{ $group: { _id: '$kyc.status', count: { $sum: 1 } } }]),
+    Customer.aggregate([{ $group: { _id: '$riskProfile.level', count: { $sum: 1 } } }]),
     Customer.find()
       .sort({ createdAt: -1 })
       .limit(5)
@@ -495,10 +498,14 @@ exports.getCustomerStats = catchAsync(async (req, res) => {
   ]);
 
   const kycCounts = {};
-  kycStats.forEach((s) => { kycCounts[s._id] = s.count; });
+  kycStats.forEach((s) => {
+    kycCounts[s._id] = s.count;
+  });
 
   const riskCounts = {};
-  riskStats.forEach((s) => { riskCounts[s._id] = s.count; });
+  riskStats.forEach((s) => {
+    riskCounts[s._id] = s.count;
+  });
 
   sendSuccess(res, 200, {
     totalCustomers,

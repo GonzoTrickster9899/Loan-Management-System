@@ -1,117 +1,65 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
-const dotenv = require('dotenv');
-const path = require('path');
+const app = require('./app');
+const { env } = require('./config/env');
+const { connectDB, disconnectDB } = require('./config/database');
+const { logger } = require('./config/logger');
 
-// Load env vars
-dotenv.config();
+const SHUTDOWN_TIMEOUT_MS = 10 * 1000;
 
-const connectDB = require('./config/database');
-const errorHandler = require('./middleware/errorHandler');
-
-// Route imports
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
-const loanRoutes = require('./routes/loanRoutes');
-const customerRoutes = require('./routes/customerRoutes');
-
-// Initialize Express
-const app = express();
-
-// Connect to MongoDB
-connectDB();
-
-// ─── Security Middleware ──────────────────────────────────
-app.use(helmet());
-
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
-  max: parseInt(process.env.RATE_LIMIT_MAX) || 100,
-  message: { status: 'fail', message: 'Too many requests, please try again later.' },
-});
-app.use('/api', limiter);
-
-// Stricter rate limit for auth routes
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  message: { status: 'fail', message: 'Too many authentication attempts. Try again in 15 minutes.' },
-});
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-
-// ─── Body Parsing ─────────────────────────────────────────
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(cookieParser());
-
-// ─── CORS ─────────────────────────────────────────────────
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || 'loanvault-mern.netlify.app',
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
-
-// ─── Logging ──────────────────────────────────────────────
-if (process.env.NODE_ENV === 'development') {
-  app.use(morgan('dev'));
-}
-
-// ─── API Routes ───────────────────────────────────────────
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/loans', loanRoutes);
-app.use('/api/customers', customerRoutes);
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Loan Management API is running',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
+const closeServer = (server) =>
+  new Promise((resolve, reject) => {
+    server.close((err) => (err ? reject(err) : resolve()));
   });
-});
 
-// ─── Serve Frontend in Production ─────────────────────────
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../client/dist')));
-  app.get("/", (req, res) => {
-    res.send("API running");
+const start = async () => {
+  await connectDB();
+
+  const server = app.listen(env.PORT, () => {
+    logger.info(`[server] Listening on port ${env.PORT} (${env.NODE_ENV})`);
+    logger.info(`[server] Health check: http://localhost:${env.PORT}/api/health`);
   });
-}
 
-// ─── 404 Handler ──────────────────────────────────────────
-app.all('*', (req, res) => {
-  res.status(404).json({
-    status: 'fail',
-    message: `Route ${req.originalUrl} not found`,
-  });
-});
+  let isShuttingDown = false;
 
-// ─── Error Handler ────────────────────────────────────────
-app.use(errorHandler);
+  const shutdown = async (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    logger.info(`[server] ${signal} received, shutting down`);
 
-// ─── Start Server ─────────────────────────────────────────
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`\n🚀 Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
-  console.log(`   API: http://localhost:${PORT}/api`);
-  console.log(`   Health: http://localhost:${PORT}/api/health\n`);
-});
+    // A request that never finishes would otherwise keep the process running forever.
+    setTimeout(() => {
+      logger.error(`[server] Shutdown took longer than ${SHUTDOWN_TIMEOUT_MS / 1000} seconds, exiting`);
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS).unref();
+
+    try {
+      // Close the server first, so requests in progress can still use the database.
+      await closeServer(server);
+      await disconnectDB();
+      logger.info('[server] Shutdown complete');
+      process.exit(0);
+    } catch (err) {
+      logger.error({ err }, '[server] Shutdown failed');
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+};
 
 // Handle unhandled rejections
 process.on('unhandledRejection', (err) => {
-  console.error('UNHANDLED REJECTION! 💥', err.name, err.message);
+  logger.fatal({ err }, '[server] Unhandled rejection');
   process.exit(1);
 });
+
+// Vercel imports this file and calls the exported app for each request, so connect and
+// listen only when Node runs this file directly.
+if (require.main === module) {
+  start().catch((err) => {
+    logger.fatal({ err }, '[server] Failed to start');
+    process.exit(1);
+  });
+}
 
 module.exports = app;

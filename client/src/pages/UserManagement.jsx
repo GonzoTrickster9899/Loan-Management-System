@@ -12,7 +12,13 @@ const UserManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [formData, setFormData] = useState({
-    firstName: '', lastName: '', email: '', password: '', role: ROLES.CUSTOMER, phone: '', isActive: true,
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    role: ROLES.CUSTOMER,
+    phone: '',
+    isActive: true,
   });
 
   const fetchUsers = async (page = 1) => {
@@ -30,11 +36,21 @@ const UserManagement = () => {
     }
   };
 
-  useEffect(() => { fetchUsers(); }, [filters]);
+  useEffect(() => {
+    fetchUsers();
+  }, [filters]);
 
   const openCreateModal = () => {
     setEditingUser(null);
-    setFormData({ firstName: '', lastName: '', email: '', password: '', role: ROLES.CUSTOMER, phone: '', isActive: true });
+    setFormData({
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      role: ROLES.CUSTOMER,
+      phone: '',
+      isActive: true,
+    });
     setShowModal(true);
   };
 
@@ -110,13 +126,31 @@ const UserManagement = () => {
           <div className="flex flex-wrap gap-3">
             <label className="input input-bordered input-sm flex items-center gap-2 flex-1 min-w-[200px]">
               <HiOutlineMagnifyingGlass className="w-4 h-4 opacity-50" />
-              <input type="text" placeholder="Search by name or email..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} className="grow" />
+              <input
+                type="text"
+                placeholder="Search by name or email..."
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                className="grow"
+              />
             </label>
-            <select className="select select-bordered select-sm" value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.role}
+              onChange={(e) => setFilters({ ...filters, role: e.target.value })}
+            >
               <option value="">All Roles</option>
-              {Object.entries(ROLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(ROLE_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
             </select>
-            <select className="select select-bordered select-sm" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.status}
+              onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+            >
               <option value="">All Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -131,12 +165,21 @@ const UserManagement = () => {
       <div className="card bg-base-100 shadow-sm border border-base-300/50">
         <div className="card-body p-0">
           {loading ? (
-            <div className="flex justify-center py-16"><span className="loading loading-spinner loading-lg text-primary"></span></div>
+            <div className="flex justify-center py-16">
+              <span className="loading loading-spinner loading-lg text-primary"></span>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="table">
                 <thead>
-                  <tr><th>User</th><th>Role</th><th>Status</th><th>Verified</th><th>Joined</th><th>Actions</th></tr>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Verified</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {users.map((u) => (
@@ -149,23 +192,45 @@ const UserManagement = () => {
                             </div>
                           </div>
                           <div>
-                            <p className="font-medium">{u.firstName} {u.lastName}</p>
+                            <p className="font-medium">
+                              {u.firstName} {u.lastName}
+                            </p>
                             <p className="text-xs text-base-content/40">{u.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td><span className={`badge badge-sm ${ROLE_COLORS[u.role]}`}>{ROLE_LABELS[u.role]}</span></td>
+                      <td>
+                        <span className={`badge badge-sm ${ROLE_COLORS[u.role]}`}>{ROLE_LABELS[u.role]}</span>
+                      </td>
                       <td>
                         <label className="cursor-pointer">
-                          <input type="checkbox" className="toggle toggle-sm toggle-success" checked={u.isActive} onChange={() => handleToggleActive(u._id, u.isActive)} />
+                          <input
+                            type="checkbox"
+                            className="toggle toggle-sm toggle-success"
+                            checked={u.isActive}
+                            onChange={() => handleToggleActive(u._id, u.isActive)}
+                          />
                         </label>
                       </td>
-                      <td>{u.isEmailVerified ? <span className="text-success text-xs">✓ Verified</span> : <span className="text-warning text-xs">Pending</span>}</td>
+                      <td>
+                        {u.isEmailVerified ? (
+                          <span className="text-success text-xs">✓ Verified</span>
+                        ) : (
+                          <span className="text-warning text-xs">Pending</span>
+                        )}
+                      </td>
                       <td className="text-sm text-base-content/50">{formatDate(u.createdAt)}</td>
                       <td>
                         <div className="flex gap-1">
-                          <button onClick={() => openEditModal(u)} className="btn btn-ghost btn-xs"><HiOutlinePencilSquare className="w-4 h-4" /></button>
-                          <button onClick={() => handleDelete(u._id, u.email)} className="btn btn-ghost btn-xs text-error"><HiOutlineTrash className="w-4 h-4" /></button>
+                          <button onClick={() => openEditModal(u)} className="btn btn-ghost btn-xs">
+                            <HiOutlinePencilSquare className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(u._id, u.email)}
+                            className="btn btn-ghost btn-xs text-error"
+                          >
+                            <HiOutlineTrash className="w-4 h-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -179,7 +244,13 @@ const UserManagement = () => {
             <div className="flex justify-center py-4">
               <div className="join">
                 {Array.from({ length: pagination.pages }, (_, i) => i + 1).map((p) => (
-                  <button key={p} className={`join-item btn btn-sm ${p === pagination.page ? 'btn-primary' : ''}`} onClick={() => fetchUsers(p)}>{p}</button>
+                  <button
+                    key={p}
+                    className={`join-item btn btn-sm ${p === pagination.page ? 'btn-primary' : ''}`}
+                    onClick={() => fetchUsers(p)}
+                  >
+                    {p}
+                  </button>
                 ))}
               </div>
             </div>
@@ -195,45 +266,103 @@ const UserManagement = () => {
             <form onSubmit={handleSubmit} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="form-control">
-                  <label className="label"><span className="label-text text-sm">First Name</span></label>
-                  <input type="text" value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} className="input input-bordered input-sm" required />
+                  <label className="label">
+                    <span className="label-text text-sm">First Name</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    className="input input-bordered input-sm"
+                    required
+                  />
                 </div>
                 <div className="form-control">
-                  <label className="label"><span className="label-text text-sm">Last Name</span></label>
-                  <input type="text" value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} className="input input-bordered input-sm" required />
+                  <label className="label">
+                    <span className="label-text text-sm">Last Name</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    className="input input-bordered input-sm"
+                    required
+                  />
                 </div>
               </div>
               <div className="form-control">
-                <label className="label"><span className="label-text text-sm">Email</span></label>
-                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="input input-bordered input-sm" required />
+                <label className="label">
+                  <span className="label-text text-sm">Email</span>
+                </label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="input input-bordered input-sm"
+                  required
+                />
               </div>
               {!editingUser && (
                 <div className="form-control">
-                  <label className="label"><span className="label-text text-sm">Password</span></label>
-                  <input type="password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="input input-bordered input-sm" required={!editingUser} />
+                  <label className="label">
+                    <span className="label-text text-sm">Password</span>
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="input input-bordered input-sm"
+                    required={!editingUser}
+                  />
                 </div>
               )}
               <div className="form-control">
-                <label className="label"><span className="label-text text-sm">Role</span></label>
-                <select value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="select select-bordered select-sm">
-                  {Object.entries(ROLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <label className="label">
+                  <span className="label-text text-sm">Role</span>
+                </label>
+                <select
+                  value={formData.role}
+                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                  className="select select-bordered select-sm"
+                >
+                  {Object.entries(ROLE_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="form-control">
-                <label className="label"><span className="label-text text-sm">Phone</span></label>
-                <input type="text" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="input input-bordered input-sm" />
+                <label className="label">
+                  <span className="label-text text-sm">Phone</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="input input-bordered input-sm"
+                />
               </div>
               {editingUser && (
                 <div className="form-control">
                   <label className="label cursor-pointer">
                     <span className="label-text">Active</span>
-                    <input type="checkbox" className="toggle toggle-success" checked={formData.isActive} onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })} />
+                    <input
+                      type="checkbox"
+                      className="toggle toggle-success"
+                      checked={formData.isActive}
+                      onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                    />
                   </label>
                 </div>
               )}
               <div className="modal-action">
-                <button type="button" className="btn btn-ghost" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">{editingUser ? 'Update' : 'Create'}</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setShowModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  {editingUser ? 'Update' : 'Create'}
+                </button>
               </div>
             </form>
           </div>

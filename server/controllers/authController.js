@@ -68,16 +68,21 @@ exports.register = catchAsync(async (req, res) => {
     userAgent: req.get('User-Agent'),
   });
 
-  sendSuccess(res, 201, {
-    user: {
-      id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      role: user.role,
-      isEmailVerified: user.isEmailVerified,
+  sendSuccess(
+    res,
+    201,
+    {
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        isEmailVerified: user.isEmailVerified,
+      },
     },
-  }, 'Registration successful. Please check your email to verify your account.');
+    'Registration successful. Please check your email to verify your account.'
+  );
 });
 
 // ─── Verify Email ─────────────────────────────────────────
@@ -130,7 +135,11 @@ exports.login = catchAsync(async (req, res) => {
 
   // Check if account is locked
   if (user.isLocked()) {
-    return sendError(res, 423, 'Account is temporarily locked due to too many failed login attempts. Try again in 30 minutes.');
+    return sendError(
+      res,
+      423,
+      'Account is temporarily locked due to too many failed login attempts. Try again in 30 minutes.'
+    );
   }
 
   // Check if account is active
@@ -197,18 +206,23 @@ exports.login = catchAsync(async (req, res) => {
     userAgent: req.get('User-Agent'),
   });
 
-  sendSuccess(res, 200, {
-    user: {
-      id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      role: user.role,
-      isEmailVerified: user.isEmailVerified,
-      twoFactorEnabled: user.twoFactorEnabled,
+  sendSuccess(
+    res,
+    200,
+    {
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        isEmailVerified: user.isEmailVerified,
+        twoFactorEnabled: user.twoFactorEnabled,
+      },
+      accessToken,
     },
-    accessToken,
-  }, 'Login successful');
+    'Login successful'
+  );
 });
 
 // ─── Verify 2FA ───────────────────────────────────────────
@@ -267,18 +281,23 @@ exports.verify2FA = catchAsync(async (req, res) => {
     userAgent: req.get('User-Agent'),
   });
 
-  sendSuccess(res, 200, {
-    user: {
-      id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      role: user.role,
-      isEmailVerified: user.isEmailVerified,
-      twoFactorEnabled: user.twoFactorEnabled,
+  sendSuccess(
+    res,
+    200,
+    {
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        isEmailVerified: user.isEmailVerified,
+        twoFactorEnabled: user.twoFactorEnabled,
+      },
+      accessToken,
     },
-    accessToken,
-  }, 'Login successful');
+    'Login successful'
+  );
 });
 
 // ─── Refresh Token ────────────────────────────────────────
@@ -494,9 +513,7 @@ exports.enable2FA = catchAsync(async (req, res) => {
   const qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url);
 
   // Generate backup codes
-  const backupCodes = Array.from({ length: 8 }, () =>
-    crypto.randomBytes(4).toString('hex')
-  );
+  const backupCodes = Array.from({ length: 8 }, () => crypto.randomBytes(4).toString('hex'));
 
   // Save temporarily (user must verify first)
   const user = await User.findById(req.user._id);
@@ -504,11 +521,16 @@ exports.enable2FA = catchAsync(async (req, res) => {
   user.twoFactorBackupCodes = backupCodes.map((code) => hashToken(code));
   await user.save({ validateBeforeSave: false });
 
-  sendSuccess(res, 200, {
-    qrCode: qrCodeUrl,
-    secret: secret.base32,
-    backupCodes,
-  }, 'Scan the QR code with your authenticator app, then verify with a code.');
+  sendSuccess(
+    res,
+    200,
+    {
+      qrCode: qrCodeUrl,
+      secret: secret.base32,
+      backupCodes,
+    },
+    'Scan the QR code with your authenticator app, then verify with a code.'
+  );
 });
 
 // ─── Confirm 2FA Setup ───────────────────────────────────

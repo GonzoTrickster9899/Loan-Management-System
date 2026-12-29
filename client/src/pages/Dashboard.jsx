@@ -2,8 +2,23 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
-import { ROLES, ROLE_LABELS, LOAN_STATUS_LABELS, LOAN_STATUS_COLORS, formatCurrency, formatDate } from '../utils/helpers';
-import { HiOutlineBanknotes, HiOutlineDocumentText, HiOutlineUsers, HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle, HiOutlinePlusCircle } from 'react-icons/hi2';
+import {
+  ROLES,
+  ROLE_LABELS,
+  LOAN_STATUS_LABELS,
+  LOAN_STATUS_COLORS,
+  formatCurrency,
+  formatDate,
+} from '../utils/helpers';
+import {
+  HiOutlineBanknotes,
+  HiOutlineDocumentText,
+  HiOutlineUsers,
+  HiOutlineCheckCircle,
+  HiOutlineClock,
+  HiOutlineXCircle,
+  HiOutlinePlusCircle,
+} from 'react-icons/hi2';
 
 const StatCard = ({ title, value, subtitle, icon: Icon, color = 'primary', trend }) => (
   <div className="card bg-base-100 shadow-sm border border-base-300/50 card-hover">
@@ -68,12 +83,8 @@ const Dashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl lg:text-3xl font-bold">
-            Welcome back, {user.firstName}
-          </h1>
-          <p className="text-base-content/50 mt-1">
-            {ROLE_LABELS[user.role]} Dashboard — Here's your overview
-          </p>
+          <h1 className="font-display text-2xl lg:text-3xl font-bold">Welcome back, {user.firstName}</h1>
+          <p className="text-base-content/50 mt-1">{ROLE_LABELS[user.role]} Dashboard — Here's your overview</p>
         </div>
         {user.role === ROLES.CUSTOMER && (
           <Link to="/loans/new" className="btn btn-primary gap-2">
@@ -129,7 +140,9 @@ const Dashboard = () => {
         <div className="card-body">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display text-lg font-bold">Recent Loans</h2>
-            <Link to="/loans" className="btn btn-ghost btn-sm text-primary">View All →</Link>
+            <Link to="/loans" className="btn btn-ghost btn-sm text-primary">
+              View All →
+            </Link>
           </div>
 
           {loanStats?.recentLoans?.length > 0 ? (
@@ -154,7 +167,9 @@ const Dashboard = () => {
                         </Link>
                       </td>
                       {user.role !== ROLES.CUSTOMER && (
-                        <td>{loan.borrower?.firstName} {loan.borrower?.lastName}</td>
+                        <td>
+                          {loan.borrower?.firstName} {loan.borrower?.lastName}
+                        </td>
                       )}
                       <td className="capitalize">{loan.loanType}</td>
                       <td className="font-mono">{formatCurrency(loan.amount)}</td>
@@ -174,7 +189,9 @@ const Dashboard = () => {
               <HiOutlineBanknotes className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p>No loan applications yet</p>
               {user.role === ROLES.CUSTOMER && (
-                <Link to="/loans/new" className="btn btn-primary btn-sm mt-3">Apply Now</Link>
+                <Link to="/loans/new" className="btn btn-primary btn-sm mt-3">
+                  Apply Now
+                </Link>
               )}
             </div>
           )}

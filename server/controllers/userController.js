@@ -189,9 +189,7 @@ exports.getUserStats = catchAsync(async (req, res) => {
   const [totalUsers, activeUsers, roleStats, recentUsers] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ isActive: true }),
-    User.aggregate([
-      { $group: { _id: '$role', count: { $sum: 1 } } },
-    ]),
+    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
     User.find().sort({ createdAt: -1 }).limit(5).lean(),
   ]);
 
