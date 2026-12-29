@@ -7,3 +7,8 @@ build/
 coverage/
 .vscode/
 .idea/
+
+# Playwright output
+playwright-report/
+test-results/
+blob-report/

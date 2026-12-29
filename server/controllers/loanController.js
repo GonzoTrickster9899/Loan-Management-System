@@ -53,10 +53,7 @@ exports.getAllLoans = catchAsync(async (req, res) => {
   if (status) query.status = status;
   if (loanType) query.loanType = loanType;
   if (search) {
-    query.$or = [
-      { loanNumber: { $regex: search, $options: 'i' } },
-      { purpose: { $regex: search, $options: 'i' } },
-    ];
+    query.$or = [{ loanNumber: { $regex: search, $options: 'i' } }, { purpose: { $regex: search, $options: 'i' } }];
   }
 
   const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -316,15 +313,8 @@ exports.getLoanStats = catchAsync(async (req, res) => {
       { $match: matchStage },
       { $group: { _id: '$loanType', count: { $sum: 1 }, totalAmount: { $sum: '$amount' } } },
     ]),
-    Loan.aggregate([
-      { $match: matchStage },
-      { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } },
-    ]),
-    Loan.find(matchStage)
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .populate('borrower', 'firstName lastName')
-      .lean(),
+    Loan.aggregate([{ $match: matchStage }, { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } }]),
+    Loan.find(matchStage).sort({ createdAt: -1 }).limit(5).populate('borrower', 'firstName lastName').lean(),
   ]);
 
   sendSuccess(res, 200, {

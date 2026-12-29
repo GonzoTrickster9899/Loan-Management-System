@@ -31,19 +31,37 @@ const ResetPassword = () => {
           <h2 className="font-display text-2xl font-bold text-center">Set New Password</h2>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="form-control">
-              <label className="label"><span className="label-text">New Password</span></label>
-              <input type="password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className="input input-bordered" required />
+              <label className="label">
+                <span className="label-text">New Password</span>
+              </label>
+              <input
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="input input-bordered"
+                required
+              />
             </div>
             <div className="form-control">
-              <label className="label"><span className="label-text">Confirm Password</span></label>
-              <input type="password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="input input-bordered" required />
+              <label className="label">
+                <span className="label-text">Confirm Password</span>
+              </label>
+              <input
+                type="password"
+                value={formData.confirmPassword}
+                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                className="input input-bordered"
+                required
+              />
             </div>
             <button type="submit" className={`btn btn-primary w-full ${loading ? 'loading' : ''}`} disabled={loading}>
               {loading ? <span className="loading loading-spinner loading-sm"></span> : 'Reset Password'}
             </button>
           </form>
           <div className="text-center mt-4">
-            <Link to="/login" className="text-sm text-primary hover:underline">Back to Login</Link>
+            <Link to="/login" className="text-sm text-primary hover:underline">
+              Back to Login
+            </Link>
           </div>
         </div>
       </div>

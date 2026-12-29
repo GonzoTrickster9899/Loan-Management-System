@@ -123,8 +123,7 @@ loanSchema.pre('save', async function (next) {
     const r = this.interestRate / 100 / 12;
     if (r > 0) {
       this.monthlyPayment =
-        (this.amount * (r * Math.pow(1 + r, this.termMonths))) /
-        (Math.pow(1 + r, this.termMonths) - 1);
+        (this.amount * (r * Math.pow(1 + r, this.termMonths))) / (Math.pow(1 + r, this.termMonths) - 1);
     } else {
       this.monthlyPayment = this.amount / this.termMonths;
     }

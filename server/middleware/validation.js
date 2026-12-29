@@ -81,10 +81,7 @@ const loanValidation = [
     .withMessage('Term is required')
     .isInt({ min: 1 })
     .withMessage('Minimum term is 1 month'),
-  body('purpose')
-    .notEmpty()
-    .withMessage('Purpose is required')
-    .isLength({ max: 500 }),
+  body('purpose').notEmpty().withMessage('Purpose is required').isLength({ max: 500 }),
   handleValidationErrors,
 ];
 

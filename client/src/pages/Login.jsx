@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import { HiOutlineEnvelope, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeSlash, HiOutlineShieldCheck } from 'react-icons/hi2';
+import {
+  HiOutlineEnvelope,
+  HiOutlineLockClosed,
+  HiOutlineEye,
+  HiOutlineEyeSlash,
+  HiOutlineShieldCheck,
+} from 'react-icons/hi2';
 
 const Login = () => {
   const { login, verify2FA } = useAuth();
@@ -115,7 +121,9 @@ const Login = () => {
 
               <form onSubmit={handleLogin} className="space-y-5">
                 <div className="form-control">
-                  <label className="label"><span className="label-text font-medium">Email</span></label>
+                  <label className="label">
+                    <span className="label-text font-medium">Email</span>
+                  </label>
                   <label className="input input-bordered flex items-center gap-3">
                     <HiOutlineEnvelope className="w-4 h-4 opacity-50" />
                     <input
@@ -131,7 +139,9 @@ const Login = () => {
                 </div>
 
                 <div className="form-control">
-                  <label className="label"><span className="label-text font-medium">Password</span></label>
+                  <label className="label">
+                    <span className="label-text font-medium">Password</span>
+                  </label>
                   <label className="input input-bordered flex items-center gap-3">
                     <HiOutlineLockClosed className="w-4 h-4 opacity-50" />
                     <input
@@ -143,7 +153,11 @@ const Login = () => {
                       className="grow"
                       required
                     />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="opacity-50 hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="opacity-50 hover:opacity-100"
+                    >
                       {showPassword ? <HiOutlineEyeSlash className="w-4 h-4" /> : <HiOutlineEye className="w-4 h-4" />}
                     </button>
                   </label>
@@ -159,14 +173,20 @@ const Login = () => {
                   </Link>
                 </div>
 
-                <button type="submit" className={`btn btn-primary w-full ${loading ? 'loading' : ''}`} disabled={loading}>
+                <button
+                  type="submit"
+                  className={`btn btn-primary w-full ${loading ? 'loading' : ''}`}
+                  disabled={loading}
+                >
                   {loading ? <span className="loading loading-spinner loading-sm"></span> : 'Sign In'}
                 </button>
               </form>
 
               <p className="text-center mt-6 text-sm text-base-content/60">
                 Don't have an account?{' '}
-                <Link to="/register" className="text-primary font-semibold hover:underline">Create one</Link>
+                <Link to="/register" className="text-primary font-semibold hover:underline">
+                  Create one
+                </Link>
               </p>
 
               {/* Demo credentials */}
@@ -216,11 +236,22 @@ const Login = () => {
                   />
                 </div>
 
-                <button type="submit" className={`btn btn-primary w-full ${loading ? 'loading' : ''}`} disabled={loading || otpCode.length < 6}>
+                <button
+                  type="submit"
+                  className={`btn btn-primary w-full ${loading ? 'loading' : ''}`}
+                  disabled={loading || otpCode.length < 6}
+                >
                   {loading ? <span className="loading loading-spinner loading-sm"></span> : 'Verify'}
                 </button>
 
-                <button type="button" onClick={() => { setNeeds2FA(false); setOtpCode(''); }} className="btn btn-ghost w-full">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNeeds2FA(false);
+                    setOtpCode('');
+                  }}
+                  className="btn btn-ghost w-full"
+                >
                   Back to Login
                 </button>
               </form>

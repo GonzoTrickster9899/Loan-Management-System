@@ -2,7 +2,14 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
-import { ROLES, LOAN_STATUS_LABELS, LOAN_STATUS_COLORS, LOAN_TYPES, formatCurrency, formatDate } from '../utils/helpers';
+import {
+  ROLES,
+  LOAN_STATUS_LABELS,
+  LOAN_STATUS_COLORS,
+  LOAN_TYPES,
+  formatCurrency,
+  formatDate,
+} from '../utils/helpers';
 import toast from 'react-hot-toast';
 import { HiOutlineFunnel, HiOutlineMagnifyingGlass, HiOutlinePlusCircle } from 'react-icons/hi2';
 
@@ -28,7 +35,9 @@ const LoanList = () => {
     }
   };
 
-  useEffect(() => { fetchLoans(); }, [filters]);
+  useEffect(() => {
+    fetchLoans();
+  }, [filters]);
 
   return (
     <div className="page-transition space-y-6">
@@ -60,16 +69,28 @@ const LoanList = () => {
                 className="grow"
               />
             </label>
-            <select className="select select-bordered select-sm" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.status}
+              onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+            >
               <option value="">All Status</option>
               {Object.entries(LOAN_STATUS_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
+                <option key={k} value={k}>
+                  {v}
+                </option>
               ))}
             </select>
-            <select className="select select-bordered select-sm" value={filters.loanType} onChange={(e) => setFilters({ ...filters, loanType: e.target.value })}>
+            <select
+              className="select select-bordered select-sm"
+              value={filters.loanType}
+              onChange={(e) => setFilters({ ...filters, loanType: e.target.value })}
+            >
               <option value="">All Types</option>
               {Object.entries(LOAN_TYPES).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
+                <option key={k} value={k}>
+                  {v}
+                </option>
               ))}
             </select>
           </div>
@@ -80,7 +101,9 @@ const LoanList = () => {
       <div className="card bg-base-100 shadow-sm border border-base-300/50">
         <div className="card-body p-0">
           {loading ? (
-            <div className="flex justify-center py-16"><span className="loading loading-spinner loading-lg text-primary"></span></div>
+            <div className="flex justify-center py-16">
+              <span className="loading loading-spinner loading-lg text-primary"></span>
+            </div>
           ) : loans.length === 0 ? (
             <div className="text-center py-16 text-base-content/40">
               <p className="text-lg">No loans found</p>
@@ -106,7 +129,9 @@ const LoanList = () => {
                     <tr key={loan._id} className="hover">
                       <td className="font-mono text-sm">{loan.loanNumber}</td>
                       {user.role !== ROLES.CUSTOMER && (
-                        <td>{loan.borrower?.firstName} {loan.borrower?.lastName}</td>
+                        <td>
+                          {loan.borrower?.firstName} {loan.borrower?.lastName}
+                        </td>
                       )}
                       <td className="capitalize">{loan.loanType}</td>
                       <td className="font-mono font-medium">{formatCurrency(loan.amount)}</td>
@@ -119,7 +144,9 @@ const LoanList = () => {
                       </td>
                       <td className="text-sm text-base-content/50">{formatDate(loan.createdAt)}</td>
                       <td>
-                        <Link to={`/loans/${loan._id}`} className="btn btn-ghost btn-xs">View</Link>
+                        <Link to={`/loans/${loan._id}`} className="btn btn-ghost btn-xs">
+                          View
+                        </Link>
                       </td>
                     </tr>
                   ))}

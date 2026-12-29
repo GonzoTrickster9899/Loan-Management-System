@@ -90,20 +90,48 @@ const Security = () => {
           </div>
           <form onSubmit={handlePasswordChange} className="space-y-3">
             <div className="form-control">
-              <label className="label"><span className="label-text text-sm">Current Password</span></label>
-              <input type="password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} className="input input-bordered input-sm" required />
+              <label className="label">
+                <span className="label-text text-sm">Current Password</span>
+              </label>
+              <input
+                type="password"
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                className="input input-bordered input-sm"
+                required
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="form-control">
-                <label className="label"><span className="label-text text-sm">New Password</span></label>
-                <input type="password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} className="input input-bordered input-sm" required />
+                <label className="label">
+                  <span className="label-text text-sm">New Password</span>
+                </label>
+                <input
+                  type="password"
+                  value={pwForm.newPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                  className="input input-bordered input-sm"
+                  required
+                />
               </div>
               <div className="form-control">
-                <label className="label"><span className="label-text text-sm">Confirm New</span></label>
-                <input type="password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} className="input input-bordered input-sm" required />
+                <label className="label">
+                  <span className="label-text text-sm">Confirm New</span>
+                </label>
+                <input
+                  type="password"
+                  value={pwForm.confirmPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                  className="input input-bordered input-sm"
+                  required
+                />
               </div>
             </div>
-            <button type="submit" className={`btn btn-primary btn-sm ${pwLoading ? 'loading' : ''}`} disabled={pwLoading}>
+            <button
+              type="submit"
+              className={`btn btn-primary btn-sm ${pwLoading ? 'loading' : ''}`}
+              disabled={pwLoading}
+            >
               {pwLoading ? <span className="loading loading-spinner loading-sm"></span> : 'Change Password'}
             </button>
           </form>
@@ -135,7 +163,11 @@ const Security = () => {
                   <p className="text-sm text-base-content/60 mb-3">
                     Protect your account with an authenticator app like Google Authenticator, Authy, or 1Password.
                   </p>
-                  <button onClick={handleEnable2FA} className={`btn btn-secondary btn-sm gap-2 ${tfaLoading ? 'loading' : ''}`} disabled={tfaLoading}>
+                  <button
+                    onClick={handleEnable2FA}
+                    className={`btn btn-secondary btn-sm gap-2 ${tfaLoading ? 'loading' : ''}`}
+                    disabled={tfaLoading}
+                  >
                     <HiOutlineDevicePhoneMobile className="w-4 h-4" /> Enable 2FA
                   </button>
                 </div>
@@ -143,10 +175,19 @@ const Security = () => {
                 <div className="space-y-4">
                   <div className="text-center">
                     <p className="text-sm text-base-content/60 mb-3">Scan this QR code with your authenticator app:</p>
-                    <img src={tfaSetup.qrCode} alt="2FA QR Code" className="mx-auto rounded-xl border border-base-300 bg-white p-2" style={{ width: 200 }} />
+                    <img
+                      src={tfaSetup.qrCode}
+                      alt="2FA QR Code"
+                      className="mx-auto rounded-xl border border-base-300 bg-white p-2"
+                      style={{ width: 200 }}
+                    />
                     <details className="mt-2">
-                      <summary className="text-xs text-base-content/40 cursor-pointer">Can't scan? Enter code manually</summary>
-                      <code className="block mt-1 text-xs bg-base-200 p-2 rounded font-mono break-all">{tfaSetup.secret}</code>
+                      <summary className="text-xs text-base-content/40 cursor-pointer">
+                        Can't scan? Enter code manually
+                      </summary>
+                      <code className="block mt-1 text-xs bg-base-200 p-2 rounded font-mono break-all">
+                        {tfaSetup.secret}
+                      </code>
                     </details>
                   </div>
 
@@ -154,14 +195,18 @@ const Security = () => {
                     <p className="text-xs font-bold text-warning mb-2">Save your backup codes securely:</p>
                     <div className="grid grid-cols-4 gap-1">
                       {tfaSetup.backupCodes.map((code, i) => (
-                        <code key={i} className="text-xs bg-base-200 p-1 rounded text-center font-mono">{code}</code>
+                        <code key={i} className="text-xs bg-base-200 p-1 rounded text-center font-mono">
+                          {code}
+                        </code>
                       ))}
                     </div>
                     <p className="text-xs text-base-content/40 mt-2">Each backup code can only be used once.</p>
                   </div>
 
                   <div className="form-control">
-                    <label className="label"><span className="label-text text-sm">Enter the 6-digit code from your app:</span></label>
+                    <label className="label">
+                      <span className="label-text text-sm">Enter the 6-digit code from your app:</span>
+                    </label>
                     <div className="flex gap-2">
                       <input
                         type="text"
@@ -171,13 +216,19 @@ const Security = () => {
                         className="input input-bordered input-sm flex-1 font-mono text-center tracking-widest"
                         maxLength="6"
                       />
-                      <button onClick={handleConfirm2FA} className={`btn btn-primary btn-sm ${tfaLoading ? 'loading' : ''}`} disabled={tfaLoading || tfaCode.length < 6}>
+                      <button
+                        onClick={handleConfirm2FA}
+                        className={`btn btn-primary btn-sm ${tfaLoading ? 'loading' : ''}`}
+                        disabled={tfaLoading || tfaCode.length < 6}
+                      >
                         Verify
                       </button>
                     </div>
                   </div>
 
-                  <button onClick={() => setTfaSetup(null)} className="btn btn-ghost btn-sm">Cancel</button>
+                  <button onClick={() => setTfaSetup(null)} className="btn btn-ghost btn-sm">
+                    Cancel
+                  </button>
                 </div>
               )}
             </>
@@ -194,7 +245,11 @@ const Security = () => {
                   placeholder="Your password"
                   className="input input-bordered input-sm flex-1"
                 />
-                <button onClick={handleDisable2FA} className={`btn btn-error btn-sm btn-outline ${tfaLoading ? 'loading' : ''}`} disabled={tfaLoading}>
+                <button
+                  onClick={handleDisable2FA}
+                  className={`btn btn-error btn-sm btn-outline ${tfaLoading ? 'loading' : ''}`}
+                  disabled={tfaLoading}
+                >
                   Disable 2FA
                 </button>
               </div>

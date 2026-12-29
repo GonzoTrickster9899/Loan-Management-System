@@ -12,6 +12,8 @@ A full-stack **MERN** (MongoDB, Express, React, Node.js) Loan Management System 
 - [Prerequisites](#-prerequisites)
 - [Installation & Setup](#-installation--setup)
 - [Environment Configuration](#-environment-configuration)
+- [Local services with Docker](#local-services-with-docker)
+- [Testing](#testing)
 - [Running the Application](#-running-the-application)
 - [Demo Accounts](#-demo-accounts)
 - [API Endpoints](#-api-endpoints)
@@ -104,9 +106,10 @@ A full-stack **MERN** (MongoDB, Express, React, Node.js) Loan Management System 
 | Layer | Technology |
 |-------|-----------|
 | **Frontend** | React 18, Vite, TailwindCSS, DaisyUI 4, React Router 6, Axios, React Hot Toast, React Icons, Recharts |
-| **Backend** | Node.js, Express 4, Mongoose 8, JWT, bcryptjs, Speakeasy (2FA), QRCode, Nodemailer |
+| **Backend** | Node.js, Express 4, Mongoose 8, JWT, bcryptjs, Speakeasy (2FA), QRCode, Nodemailer, pino (logging), zod (configuration) |
 | **Database** | MongoDB |
 | **Security** | Helmet, CORS, Rate Limiting, HTTP-only Cookies, Token Rotation |
+| **Quality** | Vitest, Supertest, mongodb-memory-server, React Testing Library, MSW, Playwright, ESLint, Prettier, GitHub Actions |
 
 ---
 
@@ -125,9 +128,10 @@ Client (React + DaisyUI)  ←→  API Server (Express)  ←→  MongoDB
 
 ## 📦 Prerequisites
 
-- **Node.js** ≥ 18.x
+- **Node.js** 22 or newer (the test and lint tools need at least 20.19)
 - **npm** ≥ 9.x
-- **MongoDB** ≥ 6.0 (local or MongoDB Atlas)
+- **MongoDB** ≥ 6.0 (local, MongoDB Atlas, or the Docker setup in [Local services with Docker](#local-services-with-docker))
+- **Docker** (optional), for the local services
 - **Git**
 
 ---
@@ -194,38 +198,89 @@ http://localhost:5173
 
 ## ⚙️ Environment Configuration
 
-Edit `server/.env`:
+Copy `server/.env.example` to `server/.env`. Every setting in the example has a comment.
 
-```env
-# Server
-NODE_ENV=development
-PORT=5000
+| Variable | Required | Notes |
+|----------|----------|-------|
+| `NODE_ENV` | Yes | `development`, `test`, or `production` |
+| `MONGODB_URI` | Yes | Starts with `mongodb://` or `mongodb+srv://`. The example points at the Docker replica set. It also connects to a plain local MongoDB, but transactions need a replica set. |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Yes | In production, each must be at least 32 characters, the two must differ, and neither may be the `.env.example` placeholder. |
+| `CLIENT_URL` | Yes | The client's address, for CORS and email links |
+| `PORT` | No | Default `5000` |
+| `EMAIL_TRANSPORT` | No | `console` prints each email, links included, to the API log. `smtp` sends it. Default: `console` in development, `smtp` everywhere else. Production refuses `console`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | For `smtp` | The example points at Mailpit. Leave `SMTP_USER` empty for a server that needs no login. |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME` | No | The sender of every email |
+| `LOG_LEVEL` | No | `fatal`, `error`, `warn`, `info` (default), `debug`, `trace`, or `silent` |
+| `JWT_EXPIRE`, `JWT_REFRESH_EXPIRE`, `TWO_FA_APP_NAME`, `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX` | No | Token lifetimes, the app name shown in authenticator apps, and the general rate limit |
+| `REDIS_URL`, `S3_*` | No | Point at the Docker services. Nothing reads them yet. Phase 4 uses `S3_*`. |
 
-# MongoDB — use your connection string
-MONGODB_URI=mongodb://localhost:27017/loan_management_db
+The API checks these settings when it starts. If any are missing or invalid, it prints their names, never their values, and exits. When a host such as Vercel imports the app instead, it throws the same error, so the deployment shows it.
 
-# JWT — CHANGE THESE IN PRODUCTION!
-JWT_SECRET=your_super_secret_key_here
-JWT_REFRESH_SECRET=your_refresh_secret_here
-JWT_EXPIRE=15m
-JWT_REFRESH_EXPIRE=7d
+Logs are JSON lines on standard output, and readable text lines in development. Passwords, tokens, cookies, authorization headers, 2FA secrets, and file contents are replaced with `[Redacted]`. Request logs leave out headers, and hide the token in email verification and password reset links.
 
-# Email (Gmail example — use App Passwords)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
-EMAIL_FROM=noreply@loanmanagement.com
-EMAIL_FROM_NAME=Loan Management System
+---
 
-# Client URL
-CLIENT_URL=http://localhost:5173
+## Local services with Docker
 
-# 2FA
-TWO_FA_APP_NAME=LoanVault
+Docker is optional: the API runs against any MongoDB, including a plain local installation. Later phases need the services in `docker-compose.yml`. Every port is published on 127.0.0.1 only, so nothing is reachable from your network.
+
+| Service | Address | Used for |
+|---------|---------|----------|
+| MongoDB 7, single-node replica set `rs0` | `localhost:27017` | The database. Transactions need a replica set. |
+| Redis 7 | `localhost:6379` | Shared rate limits and background jobs in later phases |
+| MinIO (S3-compatible storage) | API `localhost:9000`, console http://localhost:9001 | KYC documents, from phase 4. Bucket `loanvault-documents`, user `loanvault`, password `loanvault-local-secret` |
+| Mailpit | SMTP `localhost:1025`, inbox http://localhost:8025 | Catches every email the API sends |
+
+```bash
+docker compose up -d       # Start all services
+docker compose ps          # Wait until mongo, redis, minio, and mailpit show "healthy"
+docker compose logs mongo  # Show one service's log
+docker compose stop        # Stop the services and keep their data
+docker compose down -v     # Remove the services and delete their data
 ```
 
-> **Note:** In development mode, emails are logged to the console instead of being sent via SMTP.
+The defaults in `server/.env.example` point at these services. To read emails in Mailpit instead of the API log, set `EMAIL_TRANSPORT=smtp` in `server/.env`.
+
+- On its first start, the MongoDB health check creates the replica set.
+- The `minio-bucket` container creates the bucket and then exits. Because it exits, `docker compose up --wait` reports an error even when everything works, so check `docker compose ps` instead.
+- If a port is already taken, choose another one in your shell or in a `.env` file next to `docker-compose.yml`, with `MONGO_PORT`, `REDIS_PORT`, `MINIO_API_PORT`, `MINIO_CONSOLE_PORT`, `MAILPIT_SMTP_PORT`, or `MAILPIT_UI_PORT`. Then use the same port in `server/.env`. For example, some VPN and security software on Windows holds port 1025: set `MAILPIT_SMTP_PORT=2525` and `SMTP_PORT=2525`.
+- MinIO no longer publishes container images, so the file uses Chainguard's build of MinIO (`cgr.dev/chainguard/minio`). Chainguard publishes it free only under the `latest` tag.
+- Without Docker, a plain local MongoDB works with the same `MONGODB_URI`, except for features that need transactions.
+
+---
+
+## Testing
+
+The test and lint tools need Node.js 22 (at least 20.19). The first server test run downloads MongoDB 7.0 (about 600 MB) to `~/.cache/mongodb-binaries`, so it takes a few minutes. Later runs take about 20 seconds.
+
+| Task | Command |
+|------|---------|
+| Server and client tests | `npm test` |
+| Server tests | `npm run test:server` |
+| Client tests | `npm run test:client` |
+| Rerun tests on every change | `cd server && npm run test:watch` (or `cd client`) |
+| Server test coverage | `cd server && npm run test:coverage`, report in `server/coverage/` |
+| End-to-end test | `npm run test:e2e`, after `npx playwright install chromium` once |
+| Lint | `npm run lint` |
+| Apply lint fixes that need no judgment | `npm run lint:fix` |
+| Format | `npm run format` |
+| Check formatting | `npm run format:check` |
+
+**Server tests** (`server/test/`) use Vitest and Supertest against an in-memory MongoDB replica set, so they need no database, no Docker, and no `.env`. Each test file runs in its own process with its own database. `server/test/setup.js` starts that database, sets the test environment, and clears the data after each test. Emails are collected in memory and never sent. The helpers in `server/test/support/` are:
+
+- `createUser(role, overrides)`: an active, verified user who can log in with `TEST_PASSWORD`
+- `agentFor(role)`: creates a user, logs in through the API, and keeps the session cookies. `agent.user` is that user.
+- `createCustomer(...)` and `createLoan(...)` save a record directly. `buildCustomer`, `buildLoan`, `buildKycDocument`, and `buildRegistration` return valid request bodies.
+
+Tests for known bugs are skipped, and each name starts with the item's id from `.pi/prompts/fix-security.md` or `.pi/prompts/fix-bugs.md`, for example `SEC-01: rejects a valid code when the password step was skipped`. Each one describes the fixed behavior and fails today. The phase that fixes the item removes `.skip`.
+
+**Client tests** (`client/src/**/*.test.jsx`) use Vitest, React Testing Library, and jsdom. MSW answers API requests (`client/src/test/server.js`), and any request a test did not declare fails it.
+
+**The end-to-end test** (`e2e/smoke.spec.mjs`) uses Playwright: each demo account logs in and sees its dashboard. It starts its own API on port 5100, with an in-memory database and the seeded demo accounts, and the client on port 5273. It needs no MongoDB and never touches your development data.
+
+**Lint and format.** ESLint (`eslint.config.mjs`) checks the server as Node.js CommonJS code, and the client with the React, React Hooks, and jsx-a11y rules. Prettier (`.prettierrc.json`) uses 2 spaces, single quotes, semicolons, and lines up to 120 characters. Markdown files are not formatted. The existing code has 132 lint errors and 9 warnings, listed by rule in `.pi/ROADMAP.md`, so `npm run lint` fails until they are fixed.
+
+**Continuous integration** (`.github/workflows/ci.yml`) runs on every push and pull request, with Node.js 22: lint, the server tests, the client tests, and the client build. Lint results are reported, but do not fail the build until the existing errors are fixed. To include the end-to-end test, run the workflow by hand from the Actions tab.
 
 ---
 
@@ -321,16 +376,27 @@ After running `npm run seed`:
 
 ```
 loan-management-system/
-├── package.json              # Root scripts (concurrently)
+├── package.json              # Root scripts: dev, build, test, lint, format
+├── docker-compose.yml        # Local MongoDB, Redis, MinIO, Mailpit
+├── eslint.config.mjs         # Lint rules for server and client
+├── .prettierrc.json          # Formatting rules
+├── playwright.config.mjs     # End-to-end test setup
+├── .github/workflows/ci.yml  # Lint, tests, and build on every push
+├── e2e/                      # End-to-end tests (Playwright)
 ├── .gitignore
 ├── README.md
 │
 ├── server/                   # Express Backend
 │   ├── package.json
-│   ├── server.js             # Entry point
+│   ├── app.js                # Express app: middleware and routes
+│   ├── server.js             # Entry point: connects, listens, shuts down; exports the app for Vercel
+│   ├── vercel.json           # Vercel serverless deployment
+│   ├── vitest.config.mjs
 │   ├── .env.example
 │   ├── config/
-│   │   ├── database.js       # MongoDB connection
+│   │   ├── env.js            # Loads and validates environment settings
+│   │   ├── logger.js         # Structured logs with redaction (pino)
+│   │   ├── database.js       # MongoDB connection, shared per process
 │   │   ├── email.js          # Nodemailer setup
 │   │   └── roles.js          # RBAC roles & permissions
 │   ├── controllers/
@@ -341,6 +407,8 @@ loan-management-system/
 │   ├── middleware/
 │   │   ├── auth.js           # JWT protection, role checks
 │   │   ├── validation.js     # express-validator rules
+│   │   ├── rateLimiters.js   # General and login rate limits
+│   │   ├── requireDatabase.js # Connects on demand; 503 when MongoDB is unreachable
 │   │   └── errorHandler.js   # Global error handler
 │   ├── models/
 │   │   ├── User.js           # User schema (auth, 2FA, sessions)
@@ -354,6 +422,7 @@ loan-management-system/
 │   │   └── customerRoutes.js
 │   ├── seeds/
 │   │   └── seedAdmin.js      # Database seeder
+│   ├── test/                 # Server tests (Vitest, Supertest), setup, and helpers
 │   └── utils/
 │       ├── apiHelpers.js     # Error class, catch async, response helpers
 │       ├── tokenUtils.js     # JWT generation, verification, cookies
@@ -362,6 +431,7 @@ loan-management-system/
 └── client/                   # React Frontend
     ├── package.json
     ├── vite.config.js
+    ├── vitest.config.js
     ├── tailwind.config.js    # DaisyUI themes
     ├── postcss.config.js
     ├── index.html
@@ -396,6 +466,7 @@ loan-management-system/
         │   ├── Security.jsx
         │   ├── Unauthorized.jsx
         │   └── NotFound.jsx
+        ├── test/             # Client test setup and the fake API (MSW)
         └── utils/
             ├── api.js        # Axios instance + interceptors
             └── helpers.js    # Constants, formatters, KYC/risk labels
@@ -423,6 +494,8 @@ loan-management-system/
 | XSS Protection | React auto-escaping + Helmet headers |
 | File Validation | MIME type + file size checks on document uploads |
 | KYC Compliance | Identity verification workflow with audit trail |
+| Configuration Checks | The API refuses to start with missing settings, or in production with short, identical, or placeholder JWT secrets |
+| Log Redaction | Passwords, tokens, cookies, and 2FA secrets never appear in logs |
 
 ---
 
@@ -444,6 +517,12 @@ JWT_SECRET=<random-64-char-string>
 JWT_REFRESH_SECRET=<random-64-char-string>
 CLIENT_URL=https://your-domain.com
 COOKIE_SECURE=true
+```
+
+The API refuses to start in production if `CLIENT_URL` is missing, if `JWT_SECRET` or `JWT_REFRESH_SECRET` is shorter than 32 characters, if the two are the same, or if either is the `.env.example` placeholder. On Vercel, set these in the project's environment variables before you deploy. To generate a secret:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 ### 3. Start the server

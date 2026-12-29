@@ -1,17 +1,15 @@
 const nodemailer = require('nodemailer');
+const { env } = require('./env');
+const { logger } = require('./logger');
+
+const getTransportName = () => env.EMAIL_TRANSPORT || (env.NODE_ENV === 'development' ? 'console' : 'smtp');
 
 const createTransporter = () => {
-  if (process.env.NODE_ENV === 'development') {
-    // In development, log emails to console
+  if (getTransportName() === 'console') {
+    // Print the email instead of sending it, so its links can be opened during development
     return {
-      sendMail: async (mailOptions) => {
-        console.log('\n📧 ═══════════════════════════════════════');
-        console.log('  EMAIL SENT (Development Mode)');
-        console.log('═══════════════════════════════════════');
-        console.log(`  To:      ${mailOptions.to}`);
-        console.log(`  Subject: ${mailOptions.subject}`);
-        console.log(`  Body:    ${mailOptions.text || '(HTML email)'}`);
-        console.log('═══════════════════════════════════════\n');
+      sendMail: async ({ to, subject, text }) => {
+        logger.info({ to, subject, body: text || '(HTML email)' }, '[email:console] Email printed, not sent');
         return { messageId: 'dev-' + Date.now() };
       },
     };
@@ -21,10 +19,13 @@ const createTransporter = () => {
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT, 10),
     secure: process.env.SMTP_PORT === '465',
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
+    // Mailpit and other local SMTP servers need no login
+    ...(process.env.SMTP_USER && {
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    }),
   });
 };
 
@@ -41,10 +42,10 @@ const sendEmail = async ({ to, subject, html, text }) => {
 
   try {
     const info = await transporter.sendMail(mailOptions);
-    console.log(`Email sent: ${info.messageId}`);
+    logger.info({ messageId: info.messageId }, '[email] Sent');
     return info;
   } catch (error) {
-    console.error('Email send error:', error);
+    logger.error({ err: error }, '[email] Send failed');
     throw new Error('Email could not be sent');
   }
 };

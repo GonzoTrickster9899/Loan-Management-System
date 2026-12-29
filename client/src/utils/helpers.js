@@ -154,7 +154,16 @@ export const DOC_CATEGORY_LABELS = {
 };
 
 export const DOC_TYPE_OPTIONS = {
-  government_id: ['Passport', 'Drivers License', 'National ID', 'SSS ID', 'PhilHealth ID', 'Postal ID', 'Voters ID', 'PRC ID'],
+  government_id: [
+    'Passport',
+    'Drivers License',
+    'National ID',
+    'SSS ID',
+    'PhilHealth ID',
+    'Postal ID',
+    'Voters ID',
+    'PRC ID',
+  ],
   proof_of_address: ['Utility Bill', 'Bank Statement', 'Barangay Certificate', 'Lease Agreement'],
   employment_proof: ['Certificate of Employment', 'Company ID', 'Business Permit', 'DTI Registration'],
   income_proof: ['Payslip', 'ITR', 'Bank Statement', 'Remittance Receipt'],
