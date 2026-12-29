@@ -10,7 +10,7 @@ run `/verify-phase <name>`.
 
 | # | Phase | Prompt | Status |
 |---|-------|--------|--------|
-| 0 | Quality gates: tests, lint, CI, local infra | `/setup-quality-gates` | Done (2026-12-30, `feature/quality-gates` from `origin/production-v1.1.1`, not committed yet). See the phase 0 notes below. |
+| 0 | Quality gates: tests, lint, CI, local infra | `/setup-quality-gates` | Done (2026-12-30, `feature/quality-gates`, commit 159ce7a, PR #2 into `production-v1.1.1`, not merged). Verified 2026-12-30 with `/verify-phase setup-quality-gates`: Ready with follow-ups. See the phase 0 notes below. |
 | 1 | Security fixes (SEC-01 to SEC-16) | `/fix-security` | Not started |
 | 2 | Functional bug fixes (BUG-01 to BUG-30) | `/fix-bugs` | Not started |
 | 3 | Remove emoji and add the emoji guard | `/remove-emoji` | Not started |

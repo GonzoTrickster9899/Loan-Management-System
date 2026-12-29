@@ -1,4 +1,5 @@
-# Local services for development: `docker compose up -d --wait`.
+# Local services for development: `docker compose up -d`, then `docker compose ps` until
+# every service is healthy. (`--wait` reports an error when the minio-bucket job exits.)
 # Docker is optional. The API also runs against a plain local MongoDB (see the README).
 # Every port is published on 127.0.0.1 only, so nothing is reachable from the network.
 # To use a different host port, set its variable (for example MAILPIT_SMTP_PORT=2525) in
